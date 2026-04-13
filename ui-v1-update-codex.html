@@ -1,0 +1,243 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI V1 - Azure Clean</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="./styles/common.css" />
+</head>
+<body>
+  <section id="loginView" class="login-page">
+    <div class="login-card">
+      <div class="logo-row">
+        <div class="logo-badge">C</div>
+        <strong>CFC Admin UI</strong>
+      </div>
+      <h1 class="login-title" data-i18n="loginTitle">ログイン</h1>
+      <p class="hint" data-i18n="loginHint">管理画面にアクセスするにはサインインしてください。</p>
+      <div class="field">
+        <label data-i18n="email">メールアドレス</label>
+        <input type="text" placeholder="admin@example.com" />
+      </div>
+      <div class="field">
+        <label data-i18n="password">パスワード</label>
+        <input type="password" placeholder="••••••••" />
+      </div>
+      <div class="inline" style="justify-content: space-between; margin-top: 8px;">
+        <label><input type="checkbox" /> <span data-i18n="remember">ログイン状態を保持</span></label>
+        <button id="loginBtn" class="btn" data-i18n="loginBtn">ログイン</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="appView" class="app-shell hidden">
+        <div id="headerMount"></div>
+
+        <div id="sidebarMount"></div>
+
+    <main class="content">
+      <div class="page-header">
+        <div class="breadcrumb">
+        <span><span data-i18n="home">ホーム</span></span>
+        <span class="separator">></span>
+        <strong id="breadcrumbCurrent" data-i18n="menuList">一覧ページ</strong>
+      </div>
+        <h1 class="page-title" id="pageTitle" data-i18n="listTitle">顧客一覧</h1>
+        <p class="page-desc" id="pageDesc" data-i18n="listDesc">顧客レコードを管理します。</p>
+      </div>
+      <section id="listPage" class="panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button id="toggleSearchBtn" class="btn btn-sm secondary" aria-label="検索" title="検索">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <span data-i18n="searchTitle">検索</span>
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <button id="addBtn" class="btn btn-sm primary-solid">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i18n="add">追加</span>
+            </button>
+            <button id="deleteBtn" class="btn btn-sm danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              <span data-i18n="delete">削除</span>
+            </button>
+            <button id="openImportBtn" class="btn btn-sm secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              <span data-i18n="import">インポート</span>
+            </button>
+            <button id="exportBtn" class="btn btn-sm secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="export">エクスポート</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="searchForm" class="search-form hidden">
+          <div class="search-form-grid">
+            <div class="field">
+              <label data-i18n="colName">名前</label>
+              <input type="text" id="searchName" data-ph="searchPlaceholder" placeholder="名前を入力..." />
+            </div>
+            <div class="field">
+              <label data-i18n="colCategory">カテゴリ</label>
+              <select id="searchCategory">
+                <option value="">すべて</option>
+                <option value="ユーザー">ユーザー</option>
+                <option value="管理者">管理者</option>
+                <option value="営業">営業</option>
+                <option value="人事">人事</option>
+                <option value="開発">開発</option>
+                <option value="デザイン">デザイン</option>
+                <option value="マーケティング">マーケティング</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="colEmail">メール</label>
+              <input type="email" id="searchEmail" placeholder="example@mail.com" />
+            </div>
+            <div class="field">
+              <label data-i18n="colStatus">ステータス</label>
+              <select id="searchStatus">
+                <option value="">すべて</option>
+                <option value="active">有効</option>
+                <option value="draft">下書き</option>
+              </select>
+            </div>
+          </div>
+          <div class="search-form-actions">
+            <button id="resetSearchBtn" class="btn btn-sm secondary"><span data-i18n="reset">リセット</span></button>
+            <button id="submitSearchBtn" class="btn btn-sm primary-solid" aria-label="検索" title="検索"><span data-i18n="searchTitle">検索</span></button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px;"><input id="checkAll" type="checkbox" /></th>
+                <th>ID</th>
+                <th data-i18n="colName">名前</th>
+                <th data-i18n="colCategory">カテゴリ</th>
+                <th data-i18n="colEmail">メール</th>
+                <th data-i18n="colStatus">ステータス</th>
+                <th data-i18n="colUpdated">更新日</th>
+                <th style="width:150px;" data-i18n="colActions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div class="pagination-left">
+          </div>
+          <div class="pagination-right">
+            <div class="pagination-controls" id="paginationControls" role="navigation" aria-label="Pagination navigation">
+              <button class="pagination-btn" id="paginationFirst" disabled aria-label="最初のページ" title="最初のページへ移動">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+              </button>
+              <button class="pagination-btn" id="paginationPrev" disabled aria-label="前のページ" title="前のページへ移動">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span id="paginationNumbers" role="list"></span>
+              <button class="pagination-btn" id="paginationNext" aria-label="次のページ" title="次のページへ移動">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <button class="pagination-btn" id="paginationLast" aria-label="最後のページ" title="最後のページへ移動">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="createPage" class="panel hidden">
+        <h2 data-i18n="createTitle">新規作成フォーム</h2>
+        <div class="form-grid">
+          <div class="field"><label data-i18n="fText">テキスト</label><input type="text" placeholder="サンプル" /></div>
+          <div class="field"><label data-i18n="fNumber">数値</label><input type="number" value="100" /></div>
+          <div class="field"><label data-i18n="fEmail">メール</label><input type="email" placeholder="user@example.com" /></div>
+          <div class="field"><label data-i18n="fTel">電話番号</label><input type="tel" placeholder="03-1234-5678" /></div>
+          <div class="field"><label data-i18n="fPassword">パスワード</label><input type="password" placeholder="••••••••" /></div>
+          <div class="field"><label data-i18n="fUrl">URL</label><input type="url" placeholder="https://example.com" /></div>
+          <div class="field"><label data-i18n="fDate">日付</label><input type="date" /></div>
+          <div class="field"><label data-i18n="fTime">時間</label><input type="time" /></div>
+          <div class="field"><label data-i18n="fDateTime">日時</label><input type="datetime-local" /></div>
+          <div class="field"><label data-i18n="fSelect">セレクト</label><select><option>Option 1</option><option>Option 2</option></select></div>
+          <div class="field">
+            <label data-i18n="fFile">ファイル</label>
+            <div class="file-upload-wrapper">
+              <input type="file" id="fileInput" />
+              <label for="fileInput" class="file-upload-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>クリックしてファイルを選択</span>
+              </label>
+            </div>
+          </div>
+          <div class="field"><label data-i18n="fColor">カラー</label><input type="color" value="#175cd3" /></div>
+          <div class="field"><label data-i18n="fRange">レンジ</label><input type="range" min="0" max="100" value="40" /></div>
+          <div class="field full"><label data-i18n="fTextarea">テキストエリア</label><textarea placeholder="メモ..."></textarea></div>
+          <div class="field full inline">
+            <label><input type="checkbox" checked /> <span data-i18n="fCheck">利用規約に同意</span></label>
+            <label><input type="radio" name="type" checked /> <span data-i18n="fRadioA">タイプA</span></label>
+            <label><input type="radio" name="type" /> <span data-i18n="fRadioB">タイプB</span></label>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; justify-content:flex-end;">
+          <button id="cancelCreateBtn" class="btn secondary" data-i18n="cancel">キャンセル</button>
+          <button id="saveCreateBtn" class="btn" data-i18n="save">保存</button>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div id="importDialog" class="dialog-mask hidden">
+    <div class="dialog">
+      <h3 data-i18n="importTitle">CSV / Excel インポート</h3>
+      <p class="hint" data-i18n="importHint">ファイルを選択すると、送信前にデータをプレビューします。</p>
+      <div class="field">
+        <label data-i18n="importFile">ファイル選択 (.csv, .xls, .xlsx)</label>
+        <div class="file-upload-wrapper">
+          <input id="importFileInput" type="file" accept=".csv,.xls,.xlsx" />
+          <label for="importFileInput" class="file-upload-label import-file-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>ファイルを選択またはドラッグ＆ドロップ</span>
+          </label>
+        </div>
+        <div id="importFileName" class="file-name" style="display:none;"></div>
+      </div>
+      <div class="preview" id="previewWrap" data-i18n="previewEmpty">プレビューがここに表示されます。</div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+        <button id="closeImportBtn" class="btn secondary" data-i18n="cancel">キャンセル</button>
+        <button id="submitImportBtn" class="btn" data-i18n="submit">送信</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="theme-fab-wrap" aria-label="Theme Settings">
+    <div id="themePopover" class="theme-popover hidden">
+      <div class="theme-popover-title" data-i18n="themeTitle">Theme</div>
+      <div class="theme-options">
+        <button class="theme-btn active" data-theme="v1">Azure</button>
+        <button class="theme-btn" data-theme="v2">Sunset</button>
+        <button class="theme-btn" data-theme="v3">Mint</button>
+        <button class="theme-btn" data-theme="v4">White</button>
+        <button class="theme-btn" data-theme="v5">Gray</button>
+      </div>
+    </div>
+    <button id="themeFab" class="theme-fab" type="button" aria-label="Open theme settings" title="Open theme settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.82-.33 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .33-1.82 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.82.33h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h.01a1.7 1.7 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.33 1.82v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"></path>
+      </svg>
+    </button>
+  </div>
+
+    <script src="./components/header.template.js"></script>
+  <script src="./components/sidebar.template.js"></script>
+  <script src="./scripts/app.js"></script>
+</body>
+</html>
+
